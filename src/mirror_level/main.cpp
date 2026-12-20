@@ -60,6 +60,11 @@ double updateLatency = 0;
 
 using std::cout, std::endl;
 int main(int argc, char** argv) {
+    if (argc == 3 && std::strcmp(argv[1], "--export-level") == 0) {
+        default_level();
+        return SaveLevel(gamestate.levelReference, argv[2]) ? EXIT_SUCCESS : EXIT_FAILURE;
+    }
+
     FILE* file = fopen("settings.json", "r");
     if (file) {
         load_settings(file);

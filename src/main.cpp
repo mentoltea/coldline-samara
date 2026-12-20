@@ -131,8 +131,8 @@ void LevelsListUpdate() {
         }
         
         UI::Button b = UI::Button(
-                (Vector2){padding, padding + (i-currentpage*onpagecount)*(bsize)},
-                (Vector2){0.5, bsize-spacing},
+                Vector2{padding, padding + (i-currentpage*onpagecount)*(bsize)},
+                Vector2{0.5f, bsize-spacing},
                 [](int){},
                 name,
                 RED, GRAY);
@@ -211,12 +211,12 @@ int main(int argc, char** argv) {
 
     bool swapped = false;
     
-    UI::Button q((Vector2){0.7,0.1}, (Vector2){0.1,0.1},
+    UI::Button q(Vector2{0.7f,0.1f}, Vector2{0.1f,0.1f},
         [] (int click) {QUIT = true;},
         std::string("QUIT"), GREEN, GRAY);
     MainMenuUI.push_back(&q);
 
-    UI::Button d((Vector2){0.7,0.3}, (Vector2){0.25,0.12},
+    UI::Button d(Vector2{0.7f,0.3f}, Vector2{0.25f,0.12f},
         [] (int click) {
             UDLevel();
             if (LevelStateUpdate(-1)) {ReloadLevel(); gamestate.gamestep = GAME;}
@@ -225,24 +225,24 @@ int main(int argc, char** argv) {
     MainMenuUI.push_back(&d);
 
 
-    UI::Button bp = UI::Button((Vector2){0.15,0.05}, (Vector2){0.05,0.05},
+    UI::Button bp = UI::Button(Vector2{0.15f,0.05f}, Vector2{0.05f,0.05f},
         [] (int) {currentpage++; LevelsListUpdate();},
         std::string("+") , GREEN, GRAY);
     MainMenuUI.push_back(&bp);
 
-    UI::Button bm = UI::Button((Vector2){0.22,0.05}, (Vector2){0.05,0.05},
+    UI::Button bm = UI::Button(Vector2{0.22f,0.05f}, Vector2{0.05f,0.05f},
         [] (int) {currentpage--; LevelsListUpdate();},
         std::string("-") , GREEN, GRAY);
     MainMenuUI.push_back(&bm);
 
 
 
-    UI::Button men = UI::Button((Vector2){0.05,0.8}, (Vector2){0.12,0.1},
+    UI::Button men = UI::Button(Vector2{0.05f,0.8f}, Vector2{0.12f,0.1f},
         [] (int) {MENU = true;},
         std::string("MENU") , GREEN, GRAY);
     GameMenuUI.push_back(&men);
 
-    UI::Button rest = UI::Button((Vector2){0.05,0.65}, (Vector2){0.2,0.1},
+    UI::Button rest = UI::Button(Vector2{0.05f,0.65f}, Vector2{0.2f,0.1f},
         [] (int) {RELOAD = true; gamestate.pause = false;},
         std::string("RESTART") , GREEN, GRAY);
     GameMenuUI.push_back(&rest);
@@ -560,7 +560,7 @@ void default_level() {
     {int idx = gamestate.levelReference.objects.size()-1;
     en->selfitem = idx;}
 
-    Rifle* rif = NEW(Rifle) Rifle({600, 200}, {(Vector2){30,-15}, (Vector2){-30,-15}, (Vector2){30,15}, (Vector2){-30,15}}, true);
+    Rifle* rif = NEW(Rifle) Rifle({600, 200}, {Vector2{30,-15}, Vector2{-30,-15}, Vector2{30,15}, Vector2{-30,15}}, true);
     gamestate.levelReference.objects.push_back(rif);
 
     // en = NEW(Enemy) Enemy({600, 400}, {10, 20});

@@ -215,7 +215,7 @@ void Entity::dropItem() {
     float dx = hitCircleSize*(2*randf()-1);
     float dy = hitCircleSize*(2*randf()-1);
     
-    item->position = position + (Vector2){dx, dy};
+    item->position = position + Vector2{dx, dy};
     item->onFloor = true;
     item->visible = true;
 

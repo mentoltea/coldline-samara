@@ -45,6 +45,6 @@ void chunkfree(Page* page, void* pointer);
 void destroy_pages();
 
 extern void* chunk_data(Chunk* ptr);
-extern size_t chunk_diff(Chunk* ptr1, Chunk* ptr2);
+extern size_t chunk_diff(const void* ptr1, const void* ptr2);
 
 #endif

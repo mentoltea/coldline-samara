@@ -221,6 +221,7 @@ bool SaveObject(std::ofstream &fd, Object* obj) {
 
 bool SaveLevel(Level& level, std::string filename) {
     std::ofstream fd(filename, std::ios::binary);
+    if (!fd) return false;
     
     // Byte-to-byte
     FD_AUTOWRITE(fd, level.MapX);
@@ -260,7 +261,7 @@ bool SaveLevel(Level& level, std::string filename) {
 
     fd.close();
 
-    return true;
+    return !fd.fail();
 }
 
 void UnloadLevel(Level& level) {

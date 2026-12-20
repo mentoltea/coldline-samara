@@ -10,7 +10,7 @@ void init_allocator(allocator_func_type alloc, deallocator_func_type dealloc) {
 }
 
 Chunk* new_chunk(void* start, void* end) {
-    if (end-start <= sizeof(Chunk)) exit(1);
+    if (chunk_diff(end, start) <= sizeof(Chunk)) exit(1);
     Chunk *ptr = (Chunk*) start;
     //ptr->start = start;
     ptr->end = end;
@@ -18,13 +18,13 @@ Chunk* new_chunk(void* start, void* end) {
     return ptr;
 }
 
-inline void* chunk_data(Chunk* ptr) {
+void* chunk_data(Chunk* ptr) {
     return (void*) ((Chunk*) ptr+1);
 }
 
 // ptr1 - ptr2
-inline size_t chunk_diff(Chunk* ptr1, Chunk* ptr2){
-    return (size_t) ((void*) ptr1 - (void*) ptr2);
+size_t chunk_diff(const void* ptr1, const void* ptr2){
+    return (size_t) ((const char*) ptr1 - (const char*) ptr2);
 }
 
 void* try_allocate(Page* page, size_t size) {
@@ -32,7 +32,7 @@ void* try_allocate(Page* page, size_t size) {
     size_t remain_cap = page->capacity;
     Chunk* ptr1 = page->chunk_chain;
     if (!ptr1) {
-        page->chunk_chain = new_chunk(page->pointer, page->pointer+size);
+        page->chunk_chain = new_chunk(page->pointer, (char*) page->pointer + size);
         page->size -= size;
         return chunk_data(page->chunk_chain);
     }
@@ -41,7 +41,7 @@ void* try_allocate(Page* page, size_t size) {
     while (ptr2 != NULL) {
         diff = chunk_diff(ptr2, ptr1->end);
         if (diff >= size) {
-            temp = new_chunk(ptr1->end, ptr1->end+size);
+            temp = new_chunk(ptr1->end, (char*) ptr1->end + size);
             ptr1->next = temp;
             //temp->prev = ptr1;
             //ptr2->prev = temp; 
@@ -54,10 +54,10 @@ void* try_allocate(Page* page, size_t size) {
         ptr1 = ptr2;
         ptr2 = ptr2->next;
     }
-    void* end = page->pointer + page->capacity;
+    void* end = (char*) page->pointer + page->capacity;
     diff = end - ptr1->end;
     if (diff >= size) {
-        temp = new_chunk(ptr1->end, ptr1->end+size);
+        temp = new_chunk(ptr1->end, (char*) ptr1->end + size);
         ptr1->next = temp; //temp->prev = ptr1;
         page->size -= size;
         return chunk_data(temp);
@@ -169,7 +169,7 @@ void memfree(void *data) {
     void *start, *end;
     while (ptr != NULL) {
         start = ptr->pointer;
-        end = ptr->pointer + ptr->capacity;
+        end = (char*) ptr->pointer + ptr->capacity;
         if (data >= start && data < end) {
             chunkfree(ptr, data);
             return;

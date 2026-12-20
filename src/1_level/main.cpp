@@ -60,6 +60,11 @@ double updateLatency = 0;
 
 using std::cout, std::endl;
 int main(int argc, char** argv) {
+    if (argc == 3 && std::strcmp(argv[1], "--export-level") == 0) {
+        default_level();
+        return SaveLevel(gamestate.levelReference, argv[2]) ? EXIT_SUCCESS : EXIT_FAILURE;
+    }
+
     FILE* file = fopen("settings.json", "r");
     if (file) {
         load_settings(file);
@@ -243,8 +248,8 @@ void default_level() {
     AUTONEW(Wall, 200,0, 200,250, 2);
     AUTONEW(Wall, 200,250, 200,400, 2);
     Wall* w = NEW(Wall) Wall({
-        k*(Vector2){200,397}, k*(Vector2){0,397},
-        k*(Vector2){200,400}, k*(Vector2){0,400}
+        k*Vector2{200,397}, k*Vector2{0,397},
+        k*Vector2{200,400}, k*Vector2{0,400}
     });
     ADD_OBJ(w);
     
@@ -254,18 +259,18 @@ void default_level() {
     AUTONEW(Wall, 167,250, 200,250, 2);
 
     Mirror* m = NEW(Mirror) Mirror({
-        k*(Vector2){70,0}, k*(Vector2){65,0},
-        k*(Vector2){0,70}, k*(Vector2){0,65},
+        k*Vector2{70,0}, k*Vector2{65,0},
+        k*Vector2{0,70}, k*Vector2{0,65},
     },
-        {1/sqrt(2), 1/sqrt(2)}
+        {1.0f/std::sqrt(2.0f), 1.0f/std::sqrt(2.0f)}
     );
     ADD_OBJ(m);
 
-    m = NEW(Mirror) Mirror((Poly){
-        k*(Vector2){135,0}, k*(Vector2){130,0},
-        k*(Vector2){200,65}, k*(Vector2){200,70},
+    m = NEW(Mirror) Mirror(Poly{
+        k*Vector2{135,0}, k*Vector2{130,0},
+        k*Vector2{200,65}, k*Vector2{200,70},
     },
-        (Vector2){-1/sqrt(2), 1/sqrt(2)}
+        Vector2{-1.0f/std::sqrt(2.0f), 1.0f/std::sqrt(2.0f)}
     );
     ADD_OBJ(m);
 

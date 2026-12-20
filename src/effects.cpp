@@ -44,10 +44,10 @@ void Effect_Glassbreak::draw() {
         float dl = sqrtf(dir.x*dir.x + dir.y*dir.y);
         Point pos = start + dir*t*speed;
 
-        Point p1 = projectToCamera( pos + (Vector2){1,-1}  );
-        Point p2 = projectToCamera( pos + (Vector2){-1,-1} );
-        Point p3 = projectToCamera( pos + (Vector2){1,1}   );
-        Point p4 = projectToCamera( pos + (Vector2){-1,1}  );
+        Point p1 = projectToCamera( pos + Vector2{1,-1}  );
+        Point p2 = projectToCamera( pos + Vector2{-1,-1} );
+        Point p3 = projectToCamera( pos + Vector2{1,1}   );
+        Point p4 = projectToCamera( pos + Vector2{-1,1}  );
 
         float alfa;
         if (dl>0) alfa = 1/dl/dl;

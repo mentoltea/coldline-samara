@@ -29,7 +29,7 @@ void Button::draw(int winx, int winy) {
     if (!clicked) DrawRectangleV(screenpos, screensize, background);
     else DrawRectangleV(screenpos, screensize, { (uint8_t)(255-background.r), (uint8_t)(255-background.g), (uint8_t)(255-background.b), background.a});
 
-    Point textpos = screenpos + (Vector2){screensize.x * padding.x, screensize.y * padding.y};    
+    Point textpos = screenpos + Vector2{screensize.x * padding.x, screensize.y * padding.y};
     float fontsize = screensize.y * (1 - 2*padding.y) / 2;
     if (fontsize < 2) fontsize = 2;
     if (!clicked) DrawTextEx(font, text.c_str(), textpos, fontsize, fontsize/2, textcolor);

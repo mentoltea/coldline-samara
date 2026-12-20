@@ -1,21 +1,21 @@
 #include "game.h"
 
 Vector2 operator+(const Vector2& v1, const Vector2& v2) {
-    return (Vector2){.x = v1.x + v2.x, .y = v1.y + v2.y};
+    return {v1.x + v2.x, v1.y + v2.y};
 }
 Vector2 operator-(const Vector2& v1, const Vector2& v2) {
-    return (Vector2){.x = v1.x - v2.x, .y = v1.y - v2.y};
+    return {v1.x - v2.x, v1.y - v2.y};
 }
 
 Vector2 operator*(const Vector2 v, float k) {
-    return (Vector2){.x = v.x*k, .y = v.y*k};
+    return {v.x*k, v.y*k};
 }
 Vector2 operator*(float k, const Vector2 v) {
-    return (Vector2){.x = v.x*k, .y = v.y*k};
+    return {v.x*k, v.y*k};
 }
 
 Vector2 operator/(const Vector2 v, float k) {
-    return (Vector2){.x = v.x/k, .y = v.y/k};
+    return {v.x/k, v.y/k};
 }
 
 float absf(float x) {

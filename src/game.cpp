@@ -1,5 +1,6 @@
 #include "game.h"
 #include "effects.h"
+#include "raylib_draw.h"
 
 bool lineCircleIntersection(Point start, Point end, Point circle, float radius, Point& intersection) {
     float dx = end.x - start.x;

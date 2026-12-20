@@ -2,7 +2,6 @@
 #define DEFINITIONS_H
 
 #include <raylib.h>
-#include <rlgl.h>
 #include <vector>
 #include <list>
 #include <array>
@@ -17,12 +16,10 @@
 #include <thread>
 #include <chrono>
 
-namespace Cstd {
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
+#include <cstring>
 #include <cstdlib>
-}
+
+namespace Cstd = std;
 
 
 #include "MManager.hpp"

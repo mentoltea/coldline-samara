@@ -47,7 +47,7 @@ vector vec_add(vector vec, void* elem) {
         vec = nv;
         meta = newmeta;
     }
-    memcopy(vec + meta->length*meta->size, elem, meta->size);
+    memcopy((char*) vec + meta->length*meta->size, elem, meta->size);
     meta->length += 1;
     return vec;
 }
@@ -59,7 +59,8 @@ void vec_remove(vector vec, size_t index) {
         puts("Index out of range");
         exit(1);
     }
-    memcopy(vec + meta->size*(index), vec + meta->size*(index+1), (meta->length-index-1)*meta->size);
+    char* elements = vec;
+    memcopy(elements + meta->size*index, elements + meta->size*(index+1), (meta->length-index-1)*meta->size);
     meta->length -= 1;
 }
 

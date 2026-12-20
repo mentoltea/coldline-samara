@@ -2,6 +2,8 @@
 bin/*
 bin-static/*
 binlevels/*
+build/
+/cmake-build*/
 *.zip
 a.exe
 */test.cpp
