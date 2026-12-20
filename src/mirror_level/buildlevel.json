@@ -18,20 +18,13 @@
             ]    
         },
         {
-            "compiler" : "gcc",
-            "name" : "vector",
-            "format" : ".c",
+            "name" : "settings",
             "dependencies" : [
-                "src/vector.h"
-            ]    
-        },
-        {
-            "compiler" : "gcc",
-            "name" : "json",
-            "format" : ".c",
-            "dependencies" : [
-                "src/json.h"
-            ]    
+                "src/settings.h",
+                "src/runtime_paths.h",
+                "src/definitions.h",
+                "thirdparty/include/json.hpp"
+            ]
         },
         {
             "name" : "texturemanager",
@@ -52,6 +45,7 @@
         {
             "name" : "mirror_level/main",
             "dependencies" : [
+                "src/settings.h",
                 "src/game.h",
                 "src/definitions.h",
                 "src/MManager.hpp",

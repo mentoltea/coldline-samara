@@ -9,6 +9,7 @@
 #include <iostream>
 
 #include "runtime_paths.h"
+#include "settings.h"
 
 int TICK = 60;
 double dt = 1/(double)TICK;
@@ -16,28 +17,6 @@ int FPS = 60;
 double df = 1/(double)FPS;
 
 
-
-extern "C" {    
-
-void load_settings(FILE* fd) {
-    Json::init_json();
-    Json::json_child json = Json::read_json(fd);
-    size_t len = Json::vec_metaptr(json.fields)->length;
-    for (size_t i=0; i<len; i++) {
-        if (Cstd::strcmp(json.fields[i].key, "fullscreen")==0) {
-            gamestate.fullscreen = json.fields[i].value.data.num;
-        } else if (Cstd::strcmp(json.fields[i].key, "WinX")==0) {
-            gamestate.WinX = json.fields[i].value.data.num;
-            gamestate.WinXf = gamestate.WinX;
-        } else if (Cstd::strcmp(json.fields[i].key, "WinY")==0) {
-            gamestate.WinY = json.fields[i].value.data.num;
-            gamestate.WinYf = gamestate.WinY;
-        } else if (Cstd::strcmp(json.fields[i].key, "MAX_REFLECTIONS")==0) {
-            gamestate.MAX_REFLECTIONS = json.fields[i].value.data.num;
-        }
-    }
-}
-}
 
 void default_level();
 
@@ -127,13 +106,7 @@ void LevelsListUpdate() {
 double updateLatency = 0;
 using std::cout, std::endl;
 int main(int argc, char** argv) {
-    FILE* file = fopen(RuntimePath("settings.json").c_str(), "r");
-    if (file) {
-        load_settings(file);
-        fclose(file);
-        MemManager::page_info(0);
-        MemManager::destroy_pages();
-    } else fprintf(stderr, "Cannot load settings: using default\n");
+    LoadSettings(gamestate);
 
     MemManager::prealloc(PAGE_SIZE*8);
     MemManager::prealloc(PAGE_SIZE*8);

@@ -46,8 +46,7 @@ endif()
 
 set(core_sources
     src/memmanager.c
-    src/vector.c
-    src/json.c
+    src/settings.cpp
     src/texturemanager.cpp
     src/levelmanager.cpp
     src/game.cpp
