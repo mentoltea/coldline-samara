@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
 
     LoadSettings(gamestate);
 
-    MemManager::prealloc(PAGE_SIZE*8);
+    MManager::reservePages(8);
 
     SetWindowState(FLAG_VSYNC_HINT); 
     SetWindowState(FLAG_WINDOW_ALWAYS_RUN); 
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
     // |    |
     // 4----3
 
-    MemManager::page_info(0);
+    MManager::printPageInfo();
 
 
     char buffer[64] = {0};
@@ -151,7 +151,7 @@ int main(int argc, char** argv) {
     STOP = true;
     updateThread.join();
     CloseWindow();
-    MemManager::page_info(0);
+    MManager::printPageInfo();
 
     SaveLevel(gamestate.levelReference, RuntimePath("levels/mirrors.lvl"));
 
@@ -162,8 +162,8 @@ int main(int argc, char** argv) {
 
     TextureManager::UnloadT();
     
-    MemManager::page_info(0);
-    MemManager::destroy_pages();
+    MManager::printPageInfo();
+    MManager::releasePages();
 
     std::cout << "Finished succesfully" << std::endl;
     return 0;

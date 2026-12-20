@@ -46,6 +46,7 @@ endif()
 
 set(core_sources
     src/memmanager.c
+    src/MManager.cpp
     src/settings.cpp
     src/texturemanager.cpp
     src/levelmanager.cpp

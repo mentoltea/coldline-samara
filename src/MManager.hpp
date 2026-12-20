@@ -1,45 +1,28 @@
-#ifndef CPPMemManager
-#define CPPMemManager
+#pragma once
 
-namespace MemManager {
-extern "C" {
-#include "memmanager.h"
-}
+#include <cstddef>
 
-template <typename T>
-class Allocator {
+class MManager final {
 public:
-    typedef T value_type;
-    Allocator() noexcept {}
-    Allocator(void* ptr) noexcept {
-    }
-    Allocator(const size_t sizeBytes, void* const start) noexcept {
-        prealloc(sizeBytes);
-    }
-    template <class U>
-    Allocator(const Allocator<U>& other) {
-        // std::cout << "Allocator copy" << std::endl;
-    };
+    MManager() = delete;
 
-    ~Allocator() = default;
+    template <typename T>
+    static T* allocate(std::size_t sizeBytes = sizeof(T)) {
+        return static_cast<T*>(allocateBytes(sizeBytes));
+    }
 
-    T* allocate(size_t n) {
-        return (T*)memloc(n * sizeof(T));
+    static void free(void* pointer) noexcept;
+
+    template <typename T>
+    static void destroy(T* pointer) {
+        pointer->~T();
+        free(pointer);
     }
-    void deallocate(T* p, size_t n) noexcept {
-        memfree(p);
-    }
+
+    static void reservePages(std::size_t count);
+    static void printPageInfo();
+    static void releasePages() noexcept;
+
+private:
+    static void* allocateBytes(std::size_t sizeBytes);
 };
-
-template<class T, class U>
-bool operator==(const Allocator<T>&, const Allocator<U>&) {
-    return true;
-}
-template<class T, class U>
-bool operator!=(const Allocator<T>&, const Allocator<U>&) {
-    return false;
-}
-
-}
-
-#endif

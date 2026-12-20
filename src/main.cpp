@@ -108,8 +108,8 @@ using std::cout, std::endl;
 int main(int argc, char** argv) {
     LoadSettings(gamestate);
 
-    MemManager::prealloc(PAGE_SIZE*8);
-    MemManager::prealloc(PAGE_SIZE*8);
+    MManager::reservePages(8);
+    MManager::reservePages(8);
 
     SetWindowState(FLAG_WINDOW_HIGHDPI); 
     SetWindowState(FLAG_MSAA_4X_HINT);
@@ -133,7 +133,7 @@ int main(int argc, char** argv) {
     // 2----1
     // |    |
     // 4----3
-    MemManager::page_info(0);
+    MManager::printPageInfo();
 
     auto updateFunc = [&]() { 
         using namespace std::chrono;
@@ -210,7 +210,7 @@ int main(int argc, char** argv) {
         switch (gamestate.gamestep) {
             case MAIN_MENU: {
                 if (updateThreadRunning) {
-                    // MemManager::page_info(0);
+                    // MManager::printPageInfo();
                     STOP = true;
                     WaitTime(0.05);
                     if (updateThread.joinable()) updateThread.join();
@@ -390,7 +390,7 @@ int main(int argc, char** argv) {
     STOP = true;
     if (updateThread.joinable()) updateThread.join();
     CloseWindow();
-    MemManager::page_info(0);
+    MManager::printPageInfo();
 
     // SaveLevel(gamestate.levelReference, "levels/l1.lvl");
 
@@ -399,8 +399,8 @@ int main(int argc, char** argv) {
 
     TextureManager::UnloadT();
     
-    MemManager::page_info(0);
-    MemManager::destroy_pages();
+    MManager::printPageInfo();
+    MManager::releasePages();
 
     std::cout << "Finished succesfully" << std::endl;
     return 0;

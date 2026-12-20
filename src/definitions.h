@@ -13,6 +13,7 @@
 #include <assert.h>
 #include <stdint.h>
 #include <memory>
+#include <new>
 #include <thread>
 #include <chrono>
 
@@ -43,11 +44,7 @@ float distance(const Point& p1, const Point& p2);
 float distSquare(const Point& p1, const Point& p2);
 float constraintBetween(float value, float low, float hight);
 
-#define NEW(T) new(MemManager::memloc(sizeof(T)))
-
-// #define NEW(T, ...) new(MemManager::memloc(sizeof(T))) T(__VA_ARGS__)
-
-#define DELETE(T, O) (O)->~T(); MemManager::memfree((O));
+#define NEW(T) new(MManager::allocate<T>())
 
 
 typedef struct Poly {

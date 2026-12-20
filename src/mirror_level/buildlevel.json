@@ -18,6 +18,13 @@
             ]    
         },
         {
+            "name" : "MManager",
+            "dependencies" : [
+                "src/MManager.hpp",
+                "src/memmanager.h"
+            ]
+        },
+        {
             "name" : "settings",
             "dependencies" : [
                 "src/settings.h",
@@ -29,8 +36,7 @@
         {
             "name" : "texturemanager",
             "dependencies" : [
-                "src/texturemanager.h",
-                "src/MManager.hpp"
+                "src/texturemanager.h"
             ]    
         },
         {

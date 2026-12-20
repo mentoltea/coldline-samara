@@ -374,7 +374,7 @@ void update() {
     for (auto it=gamestate.currentLevel.projects.begin(); it!=gamestate.currentLevel.projects.end(); it++) {
         if ((*it)->finished) {
             // std::cout << "delete" << std::endl;
-            DELETE(Projectile, (*it));
+            MManager::destroy(*it);
             gamestate.currentLevel.projects.erase(it);
             continue;
         }
@@ -420,7 +420,7 @@ void update() {
 
     for (auto it = gamestate.currentLevel.effects.begin(); it != gamestate.currentLevel.effects.end(); it++) {
         if ((*it)->finished()) {
-            DELETE(Effect, (*it));
+            MManager::destroy(*it);
             gamestate.currentLevel.effects.erase(it);
             continue;
         }

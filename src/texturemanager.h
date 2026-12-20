@@ -5,7 +5,6 @@
 #include <unordered_map>
 #include <cstdlib>
 #include <iostream>
-#include "MManager.hpp"
 
 namespace TextureManager {
 

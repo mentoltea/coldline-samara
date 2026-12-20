@@ -4,6 +4,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define PAGE_SIZE 4096
 
 struct Chunk_struct {
@@ -46,5 +50,9 @@ void destroy_pages();
 
 extern void* chunk_data(Chunk* ptr);
 extern size_t chunk_diff(const void* ptr1, const void* ptr2);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

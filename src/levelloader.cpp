@@ -160,27 +160,27 @@ Level LoadLevel(std::string filename) {
     for (size_t i=0; i<OB_size; i++) {
         size_t objs;
         FD_AUTOREAD(fd, objs);
-        Object* obj = (Object*)MemManager::memloc(objs);
+        Object* obj = MManager::allocate<Object>(objs);
         FD_READ(fd, obj, objs);
 
         if (objs != ObjectSize(obj)) {
             std::cerr << "Level of incomtatible version" << std::endl;
             level.errorFlag = true;
             fd.close();
-            MemManager::memfree(obj);
+            MManager::free(obj);
             return level;
         }
 
         if (!InitializeObject(obj)) {
             level.errorFlag = true;
             fd.close();
-            MemManager::memfree(obj);
+            MManager::free(obj);
             return level;
         }
         if (!FinishLoadObject(fd, obj)) {
             level.errorFlag = true;
             fd.close();
-            MemManager::memfree(obj);
+            MManager::free(obj);
             return level;
         }
 

@@ -57,7 +57,7 @@ Level::Level(const Level& other) {
     MapYf = other.MapYf;
     cheats = other.cheats;
     for (auto it = other.objects.cbegin(); it != other.objects.end(); it++) {
-        Object* temp = (Object*)MemManager::memloc(ObjectSize(*it));
+        Object* temp = MManager::allocate<Object>(ObjectSize(*it));
         // memcpy((void*)temp, *it, ObjectSize(*it));
         CopyObject(temp, *it);
         objects.push_back(temp);
@@ -72,7 +72,7 @@ Level::~Level() {
 Level& Level::operator=(const Level& other) {
     if (this != &other) {
         // std::cout << 1 << std::endl;
-        // MemManager::page_info(0);
+        // MManager::printPageInfo();
         clear();
         errorFlag = other.errorFlag;
         name = other.name;
@@ -84,7 +84,7 @@ Level& Level::operator=(const Level& other) {
         // std::cout << 2 << std::endl;
         // std::cout << "for start" << std::endl;
         for (auto it = other.objects.cbegin(); it != other.objects.end(); it++) {
-            Object* temp = (Object*)MemManager::memloc(ObjectSize(*it));
+            Object* temp = MManager::allocate<Object>(ObjectSize(*it));
             Cstd::memset(temp, 0, ObjectSize(*it));
             // std::cout << "t: " << (*it)->type << std::endl;
             // memcpy((void*)temp, *it, ObjectSize(*it));
@@ -97,7 +97,7 @@ Level& Level::operator=(const Level& other) {
         // std::cout << "for end" << std::endl;
         // std::cout << 4 << std::endl;
         // std::cout << "became " << objects.size() << std::endl;
-        // MemManager::page_info(0);
+        // MManager::printPageInfo();
     }
     return *this;
 }
@@ -132,17 +132,17 @@ Level& Level::operator=(Level&& other) {
 
 void Level::clear() {
     for (auto it=objects.begin(); it!=objects.end(); it++) {
-        MemManager::memfree(*it);
-        // DELETE(Object, *it);
+        MManager::free(*it);
+        // MManager::destroy(*it);
     }
     objects.clear();
     for (auto it=projects.begin(); it!=projects.end(); it++) {
-        DELETE(Projectile, (*it));
-        // DELETE(Object, *it);
+        MManager::destroy(*it);
+        // MManager::destroy(*it);
     }
     projects.clear();
     for (auto it=effects.begin(); it!=effects.end(); it++) {
-        DELETE(Effect, (*it));
+        MManager::destroy(*it);
     }
     effects.clear();
     MapPoints.clear();
@@ -151,16 +151,16 @@ void Level::clear() {
 
 void Level::destroy() {
     for (auto it=objects.begin(); it!=objects.end(); it++) {
-        DELETE(Object, *it);
+        MManager::destroy(*it);
     }
     objects.clear();
     for (auto it=projects.begin(); it!=projects.end(); it++) {
-        DELETE(Projectile, (*it));
-        // DELETE(Object, *it);
+        MManager::destroy(*it);
+        // MManager::destroy(*it);
     }
     projects.clear();
     for (auto it=effects.begin(); it!=effects.end(); it++) {
-        DELETE(Effect, (*it));
+        MManager::destroy(*it);
     }
     effects.clear();
     MapPoints.clear();
