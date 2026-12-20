@@ -1,5 +1,4 @@
-#ifndef DEFINITIONS_H
-#define DEFINITIONS_H
+#pragma once
 
 #include <raylib.h>
 #include <vector>
@@ -23,8 +22,8 @@
 namespace Cstd = std;
 
 
-#include "MManager.hpp"
-#include "texturemanager.h"
+#include "MemoryManager/MManager.hpp"
+#include "Rendering/texturemanager.h"
 
 Vector2 operator+(const Vector2& v1, const Vector2& v2);
 Vector2 operator-(const Vector2& v1, const Vector2& v2);
@@ -196,5 +195,3 @@ typedef enum Tid {
 }
 
 namespace TM = TextureManager;
-
-#endif

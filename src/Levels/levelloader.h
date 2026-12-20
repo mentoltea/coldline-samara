@@ -1,8 +1,7 @@
-#ifndef LEVEL_LOADER_H
-#define LEVEL_LOADER_H
+#pragma once
 
-#include "game.h"
-#include "fstream"
+#include "GameLogic/game.h"
+#include <fstream>
 
 bool InitializeObject(Object* obj);
 
@@ -24,5 +23,3 @@ void UDLevel();
 void UULevel();
 
 void ReloadLevel();
-
-#endif

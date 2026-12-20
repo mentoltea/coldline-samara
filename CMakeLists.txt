@@ -45,20 +45,21 @@ else()
 endif()
 
 set(core_sources
-    src/memmanager.c
-    src/MManager.cpp
-    src/settings.cpp
-    src/texturemanager.cpp
-    src/levelmanager.cpp
-    src/game.cpp
-    src/effects.cpp
-    src/gamedefs.cpp
-    src/objects.cpp
-    src/levelloader.cpp
+    src/MemoryManager/memmanager.c
+    src/MemoryManager/MManager.cpp
+    src/Settings/settings.cpp
+    src/Rendering/texturemanager.cpp
+    src/Levels/levelmanager.cpp
+    src/GameLogic/game.cpp
+    src/GameLogic/effects.cpp
+    src/GameLogic/gamedefs.cpp
+    src/GameLogic/objects.cpp
+    src/Levels/levelloader.cpp
 )
 
 function(add_coldline_core target)
     add_library(${target} STATIC ${core_sources})
+    target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
     target_link_libraries(${target} PUBLIC coldline_raylib Threads::Threads)
 endfunction()
 
@@ -110,17 +111,17 @@ function(add_coldline_executable target core)
     add_dependencies(${target} coldline_runtime)
 endfunction()
 
-add_coldline_executable(main coldline_core src/main.cpp src/ui.cpp)
-add_coldline_executable(1_level coldline_core src/1_level/main.cpp)
-add_coldline_executable(mirrors coldline_core src/mirror_level/main.cpp)
+add_coldline_executable(main coldline_core src/main.cpp src/UI/ui.cpp)
+add_coldline_executable(1_level coldline_core src/Levels/First/main.cpp)
+add_coldline_executable(mirrors coldline_core src/Levels/Mirrors/main.cpp)
 
 if(MSVC)
     add_coldline_core(coldline_core_static_runtime)
-    add_coldline_executable(main-static coldline_core_static_runtime src/main.cpp src/ui.cpp)
+    add_coldline_executable(main-static coldline_core_static_runtime src/main.cpp src/UI/ui.cpp)
     set_target_properties(coldline_core_static_runtime main-static PROPERTIES
         MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 elseif(MINGW)
-    add_coldline_executable(main-static coldline_core src/main.cpp src/ui.cpp)
+    add_coldline_executable(main-static coldline_core src/main.cpp src/UI/ui.cpp)
     target_link_options(main-static PRIVATE -static)
 endif()
 

@@ -1,5 +1,4 @@
-#ifndef GAME_H
-#define GAME_H
+#pragma once
 
 #include "definitions.h"
 
@@ -435,5 +434,3 @@ extern Rifle ExampleRifle;
 extern Shotgun ExampleShotgun;
 }
 #define MacroExample(T) ObjectExamples::Example##T 
-
-#endif

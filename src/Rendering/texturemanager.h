@@ -1,5 +1,4 @@
-#ifndef TextureManagerH
-#define TextureManagerH
+#pragma once
 
 #include <raylib.h>
 #include <unordered_map>
@@ -24,6 +23,3 @@ void UnloadT();
 // void UnloadI();
 
 }
-
-
-#endif

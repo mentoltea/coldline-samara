@@ -1,6 +1,6 @@
-#include "game.h"
-#include "levelloader.h"
-#include "ui.h"
+#include "GameLogic/game.h"
+#include "Levels/levelloader.h"
+#include "UI/ui.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -9,7 +9,7 @@
 #include <iostream>
 
 #include "runtime_paths.h"
-#include "settings.h"
+#include "Settings/settings.h"
 
 int TICK = 60;
 double dt = 1/(double)TICK;

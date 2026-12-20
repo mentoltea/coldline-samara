@@ -1,6 +1,6 @@
 #include "definitions.h"
-#include "game.h"
-#include "effects.h"
+#include "GameLogic/game.h"
+#include "GameLogic/effects.h"
 
 size_t ObjectSize(Object* obj) {
     switch (obj->type) {

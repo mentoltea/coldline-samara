@@ -1,5 +1,4 @@
-#ifndef MY_MEM_MANAGER
-#define MY_MEM_MANAGER 30052024
+#pragma once
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -53,6 +52,4 @@ extern size_t chunk_diff(const void* ptr1, const void* ptr2);
 
 #ifdef __cplusplus
 }
-#endif
-
 #endif

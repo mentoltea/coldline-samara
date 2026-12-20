@@ -1,5 +1,4 @@
-#ifndef EFFECTS_H
-#define EFFECTS_H
+#pragma once
 
 #include "definitions.h"
 #include "game.h"
@@ -31,6 +30,3 @@ public:
     void draw() override;
     bool finished() override;
 };
-
-
-#endif

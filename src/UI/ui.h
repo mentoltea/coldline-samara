@@ -1,5 +1,4 @@
-#ifndef UI_H
-#define UI_H
+#pragma once
 
 #include "definitions.h"
 namespace UI {
@@ -41,4 +40,3 @@ public:
 
 
 }
-#endif // UI_H

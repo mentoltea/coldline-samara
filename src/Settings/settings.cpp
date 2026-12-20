@@ -2,7 +2,7 @@
 
 #include "definitions.h"
 #include "runtime_paths.h"
-#include "../thirdparty/include/json.hpp"
+#include "../../thirdparty/include/json.hpp"
 
 #include <fstream>
 #include <limits>
