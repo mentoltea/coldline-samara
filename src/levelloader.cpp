@@ -1,4 +1,18 @@
 #include "levelloader.h"
+#include "runtime_paths.h"
+
+std::vector<std::string> GetLevelFiles() {
+    std::vector<std::string> files;
+    const auto directory = RuntimePath("levels");
+    if (!std::filesystem::is_directory(directory)) return files;
+
+    for (const auto& entry : std::filesystem::directory_iterator(directory)) {
+        if (entry.path().extension() == ".lvl") {
+            files.push_back(entry.path().generic_string());
+        }
+    }
+    return files;
+}
 
 #define FD_WRITE(fd, P, S) fd.write((char*)P, S) 
 #define FD_AUTOWRITE(fd, O) fd.write((char*)&O, sizeof(O))

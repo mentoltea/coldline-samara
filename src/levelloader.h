@@ -9,6 +9,7 @@ bool InitializeObject(Object* obj);
 bool FinishLoadObject(std::ifstream &fd, Object* obj);
 
 Level LoadLevel(std::string filename);
+std::vector<std::string> GetLevelFiles();
 
 bool SaveObject(std::ofstream &fd, Object* obj);
 

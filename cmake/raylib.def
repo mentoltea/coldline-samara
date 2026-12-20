@@ -16,6 +16,7 @@ EXPORTS
     DrawTriangle
     EndDrawing
     FileExists
+    GetApplicationDirectory
     GetCharPressed
     GetFontDefault
     GetMousePosition

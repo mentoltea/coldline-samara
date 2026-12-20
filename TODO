@@ -1,3 +1,7 @@
+# Core
+* New level save format
+* New level generation
+
 # Game logic & structure
 * Smart enemy behaviour
 * Items

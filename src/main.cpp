@@ -8,7 +8,7 @@
 #include <raylib.h>
 #include <iostream>
 
-#include <filesystem>
+#include "runtime_paths.h"
 
 int TICK = 60;
 double dt = 1/(double)TICK;
@@ -16,24 +16,6 @@ int FPS = 60;
 double df = 1/(double)FPS;
 
 
-
-std::vector<std::string> GetFilesFromDirExt(const std::string &path, const std::string& extension) {
-    std::vector<std::string> result;
-    bool filepathExists = std::filesystem::is_directory(path);
-    if (!filepathExists) return result;
-    for (const auto& entry : std::filesystem::directory_iterator(path)) {
-        if (entry.path().has_extension() && entry.path().extension()==extension) result.push_back(entry.path().string());
-    }
-    return result;
-}
-
-std::vector<std::string> GetFilesFromDir(const std::string &path) {
-    std::vector<std::string> result;
-    for (const auto& entry : std::filesystem::directory_iterator(path)) {
-        if (entry.path().has_extension()) result.push_back(entry.path().string());
-    }
-    return result;
-}
 
 extern "C" {    
 
@@ -60,7 +42,7 @@ void load_settings(FILE* fd) {
 void default_level();
 
 bool LevelStateUpdate(int idx){
-    // gamestate.fileLevels = GetFilesFromDirExt("./levels/", ".lvl");
+    // gamestate.fileLevels = GetLevelFiles();
     if (idx<0) {
         default_level();
         gamestate.levelIdx = idx;
@@ -113,7 +95,7 @@ std::vector<UI::Element*> MainMenuUI;
 std::vector<UI::Element*> GameMenuUI;
 
 void LevelsListUpdate() {
-    gamestate.fileLevels = GetFilesFromDirExt("./levels/", ".lvl");
+    gamestate.fileLevels = GetLevelFiles();
     if (!gamestate.fileLevels.empty()) {
         currentpage = currentpage % ((gamestate.fileLevels.size()-1)/onpagecount + 1);
     } else currentpage = 0;
@@ -145,7 +127,7 @@ void LevelsListUpdate() {
 double updateLatency = 0;
 using std::cout, std::endl;
 int main(int argc, char** argv) {
-    FILE* file = fopen("settings.json", "r");
+    FILE* file = fopen(RuntimePath("settings.json").c_str(), "r");
     if (file) {
         load_settings(file);
         fclose(file);
@@ -170,9 +152,9 @@ int main(int argc, char** argv) {
     SetTargetFPS(FPS);
 
 
-    TM::LoadT("assets/pistol.png", TM::TPistol);
-    TM::LoadT("assets/rifle.png", TM::TRifle);
-    TM::LoadT("assets/shotgun.png", TM::TShotgun);
+    TM::LoadT(RuntimePath("assets/pistol.png").c_str(), TM::TPistol);
+    TM::LoadT(RuntimePath("assets/rifle.png").c_str(), TM::TRifle);
+    TM::LoadT(RuntimePath("assets/shotgun.png").c_str(), TM::TShotgun);
     
     
     // 2----1

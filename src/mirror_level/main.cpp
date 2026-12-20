@@ -7,29 +7,13 @@
 #include <raylib.h>
 #include <iostream>
 
-#include <filesystem>
+#include "../runtime_paths.h"
 
 int TICK = 60;
 double dt = 1/(double)TICK;
 int FPS = 60;
 double df = 1/(double)FPS;
 
-
-std::vector<std::string> GetFilesFromDirExt(const std::string &path, const std::string& extension) {
-    std::vector<std::string> result;
-    for (const auto& entry : std::filesystem::directory_iterator(path)) {
-        if (entry.path().has_extension() && entry.path().extension()==extension) result.push_back(entry.path().string());
-    }
-    return result;
-}
-
-std::vector<std::string> GetFilesFromDir(const std::string &path) {
-    std::vector<std::string> result;
-    for (const auto& entry : std::filesystem::directory_iterator(path)) {
-        if (entry.path().has_extension()) result.push_back(entry.path().string());
-    }
-    return result;
-}
 
 extern "C" {    
 
@@ -62,10 +46,10 @@ using std::cout, std::endl;
 int main(int argc, char** argv) {
     if (argc == 3 && std::strcmp(argv[1], "--export-level") == 0) {
         default_level();
-        return SaveLevel(gamestate.levelReference, argv[2]) ? EXIT_SUCCESS : EXIT_FAILURE;
+        return SaveLevel(gamestate.levelReference, RuntimePath(argv[2])) ? EXIT_SUCCESS : EXIT_FAILURE;
     }
 
-    FILE* file = fopen("settings.json", "r");
+    FILE* file = fopen(RuntimePath("settings.json").c_str(), "r");
     if (file) {
         load_settings(file);
         fclose(file);
@@ -89,11 +73,11 @@ int main(int argc, char** argv) {
     SetTargetFPS(FPS);
 
 
-    TM::LoadT("assets/pistol.png", TM::TPistol);
-    TM::LoadT("assets/rifle.png", TM::TRifle);
-    TM::LoadT("assets/shotgun.png", TM::TShotgun);
+    TM::LoadT(RuntimePath("assets/pistol.png").c_str(), TM::TPistol);
+    TM::LoadT(RuntimePath("assets/rifle.png").c_str(), TM::TRifle);
+    TM::LoadT(RuntimePath("assets/shotgun.png").c_str(), TM::TShotgun);
     
-    gamestate.fileLevels = GetFilesFromDirExt("./levels/", ".lvl");
+    gamestate.fileLevels = GetLevelFiles();
 
     default_level();
 
@@ -196,7 +180,7 @@ int main(int argc, char** argv) {
     CloseWindow();
     MemManager::page_info(0);
 
-    SaveLevel(gamestate.levelReference, "levels/mirrors.lvl");
+    SaveLevel(gamestate.levelReference, RuntimePath("levels/mirrors.lvl"));
 
     gamestate.currentLevel.clear();
     UnloadLevel(gamestate.levelReference);
