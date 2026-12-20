@@ -10,10 +10,6 @@ Item::Item() {
     gentype = ITEM;
 }
 
-void Item::raycallback(Object* obj, float dist) {
-    // std::cout << "cal " << std::endl;
-    if (obj->type==PLAYER) raycount++;
-}
 
 Firearm::Firearm(Point position, Poly body, bool onFloor) {
     this->position = position;
@@ -24,35 +20,6 @@ Firearm::Firearm(Point position, Poly body, bool onFloor) {
     selftexture = NULL;
 }
 Firearm::~Firearm() = default;
-void Firearm::drawA(unsigned char alfa) {
-    selfcolor.a = alfa;
-    // std::cout << (int)alfa << std::endl;
-    Point p1 = projectToCamera( position + body.p1 ); 
-    Point p2 = projectToCamera( position + body.p2 );
-    Point p3 = projectToCamera( position + body.p3 );
-    Point p4 = projectToCamera( position + body.p4 );
-
-
-    if (selftexture) {
-        DrawTexturePro(*selftexture, 
-            {.x=0, .y=0, .width=(float)selftexture->width, .height=(float)selftexture->height},
-            {.x=p2.x, .y=p2.y, .width=(p1-p2).x, .height=(p4-p2).y},
-            {.x=0, .y=0},
-            0,
-            RAYWHITE);
-    }
-    else {
-        // std::cout << "2" << std::endl;
-        DrawTriangle(p1, p2, p3, selfcolor );
-        DrawTriangle(p3, p2, p4, selfcolor );
-    }
-}
-void Firearm::draw() {
-    if (onFloor) {
-        drawA((unsigned char) (200));
-    }
-    raycount = 0;
-}
 void Firearm::update() {
     if (onFloor) {
         reloading_tick = 0;
@@ -237,15 +204,11 @@ Punch::Punch(Point position, float radius, int tickdur, Entity* ignore) {
     this->direction = {0,0};
     this->hitCircleSize = radius;
 
+    type = PROJECTILE;
     this->tickdurancy = tickdur;
     this->ignore = ignore;
 }
 Punch::~Punch() = default;
-void Punch::draw() {
-    unsigned char t = (1-(float)tick/(float)tickdurancy)*50;
-    drawPosition = projectToCamera(position);
-    DrawCircleV(drawPosition, hitCircleSize, {5, 5, 40, t});
-}
 void Punch::update() {
     Object* collision = collideCircle(ignore, position, hitCircleSize, direction);
 
@@ -293,7 +256,6 @@ bool Punch::intersectsCircle(const Point& circle, float radius, Point& intersect
     
     return true;
 }
-void Punch::raycallback(Object* obj, float dist) {}
 void Punch::collidecallback(Entity* obj, const Point& point, const Vector2& direction) {}
 void Punch::projectilecallback(Projectile* proj) {}
 void Punch::onDestroy() {
@@ -308,17 +270,6 @@ Bullet::Bullet(Point position, Vector2 direction, float radius) {
     type = BULLET;
 }
 Bullet::~Bullet() = default;
-void Bullet::drawA(unsigned char alfa) {
-    selfcolor.a = alfa;
-    drawPosition = projectToCamera(position);
-    DrawCircleV(drawPosition, hitCircleSize, selfcolor);
-    DrawLineEx(drawPosition - direction*0.2, drawPosition + direction*0.2, hitCircleSize, selfcolor);
-}
-void Bullet::draw() {
-    // std::cout << "draw" << std::endl;
-    drawA(255);
-    raycount = 0;
-}
 void Bullet::update() {
     Object* collision;
     float totalx = 0;
@@ -357,9 +308,6 @@ bool Bullet::intersectsCircle(const Point& circle, float radius, Point& intersec
     if (dx*dx + dy*dy < diffrad) return false;
     
     return true;
-}
-void Bullet::raycallback(Object* obj, float dist) {
-    if (obj->type==PLAYER) raycount++;
 }
 void Bullet::collidecallback(Entity* obj, const Point& point, const Vector2& direction) {
     obj->projectilecallback(this);
@@ -421,29 +369,8 @@ Mirror::Mirror(Point start, Point end, float halfwidth) {
 
 Mirror::~Mirror() = default;
 
-void Mirror::drawA(unsigned char alfa) {
-    DrawTriangle(drawBody.p1, drawBody.p2, drawBody.p3, {213,245,242,alfa} );
-    DrawTriangle(drawBody.p3, drawBody.p2, drawBody.p4, {213,245,242,alfa} );
-}
-void Mirror::draw() {
-    int max = 255;
-    int base = 20;
-    float rate = 2;
-    int a = base + rate*(float)raycount/(float)(Player::Nray + Player::Nrayback/2) * (max-base);
-    drawA((unsigned char) (a > 255 ? 255 : a));
-    raycount = 0;
-}
-void Mirror::update() {
-    drawBody.p1 = projectToCamera(body.p1);
-    drawBody.p2 = projectToCamera(body.p2);
-    drawBody.p3 = projectToCamera(body.p3);
-    drawBody.p4 = projectToCamera(body.p4);
-}
 bool Mirror::intersects(const Point& p) {
     return CheckCollisionPointTriangle(p, body.p1, body.p2, body.p3) || CheckCollisionPointTriangle(p, body.p3, body.p2, body.p4);
-}
-void Mirror::raycallback(Object* obj, float dist) {
-    if (obj->type == PLAYER) raycount++;
 }
 bool Mirror::intersectsCircle(const Point& circle, float radius, Point& intersection) {
     return lineCircleIntersection(body.p1, body.p2, circle, radius, intersection)
@@ -491,29 +418,8 @@ Wall::Wall(Point start, Point end, float halfwidth) {
 
 Wall::~Wall() = default;
 
-void Wall::drawA(unsigned char alfa) {
-    DrawTriangle(drawBody.p1, drawBody.p2, drawBody.p3, {181,67,22,alfa} );
-    DrawTriangle(drawBody.p3, drawBody.p2, drawBody.p4, {181,67,22,alfa} );
-}
-void Wall::draw()  {
-    int max = 255;
-    int base = 10;
-    float rate = 2;
-    int a = base + rate*(float)raycount/(float)(Player::Nray + Player::Nrayback/2) * (max-base);
-    drawA((unsigned char) (a > 255 ? 255 : a));
-    raycount = 0;
-}
-void Wall::update()  {
-    drawBody.p1 = projectToCamera(body.p1);
-    drawBody.p2 = projectToCamera(body.p2);
-    drawBody.p3 = projectToCamera(body.p3);
-    drawBody.p4 = projectToCamera(body.p4);
-}
 bool Wall::intersects(const Point& p)  {
     return CheckCollisionPointTriangle(p, body.p1, body.p2, body.p3) || CheckCollisionPointTriangle(p, body.p3, body.p2, body.p4);
-}
-void Wall::raycallback(Object* obj, float dist)  {
-    if (obj->type == PLAYER) raycount++;
 }
 bool Wall::intersectsCircle(const Point& circle, float radius, Point& intersection) {
     return lineCircleIntersection(body.p1, body.p2, circle, radius, intersection)
@@ -534,20 +440,7 @@ TextSegment::TextSegment(Poly b, std::string text, int fontsize): Wall(b) {
 }
 TextSegment::~TextSegment() = default;
 
-void TextSegment::drawA(unsigned char alfa) {
-    DrawTriangle(drawBody.p1, drawBody.p2, drawBody.p3, {181,67,22,alfa} );
-    DrawTriangle(drawBody.p3, drawBody.p2, drawBody.p4, {181,67,22,alfa} );
-    DrawText(text, drawBody.p2.x + offset.x, drawBody.p2.y + offset.y, fontsize, {textColor.r, textColor.g, textColor.b, alfa});
-}
 
-void TextSegment::draw()  {
-    int max = 255;
-    int base = 10;
-    float rate = 2;
-    int a = base + rate*(float)raycount/(float)(Player::Nray + Player::Nrayback/2) * (max-base);
-    drawA((unsigned char) (a > 255 ? 255 : a));
-    raycount = 0;
-}
 
 
 Door::Door(float minangle, float maxangle, float angle, Point origin, Vector2 hitboxsize, Vector2 drawsize) {
@@ -566,6 +459,7 @@ Door::Door(float minangle, float maxangle, float angle, Point origin, Vector2 hi
     dirSizeAngle = acosf(drawsize.x/sl);
     this->drawsize = sl;
     this->posoriginsize = this->hitboxsize/2;
+    update();
 }
 Door::Door(float minangle, float maxangle, float angle, Point origin, Point start, Point end, float halfwidth) {
     opaque = false;
@@ -587,40 +481,11 @@ Door::Door(float minangle, float maxangle, float angle, Point origin, Point star
     dirSizeAngle = acosf(drawsize.x/sl);
     this->drawsize = sl;
     this->posoriginsize = this->hitboxsize/2;
+    update();
 }
 
 Door::~Door() = default;
 
-void Door::drawA(unsigned char alfa) {
-    drawBody.p1 = projectToCamera({position.x + drawsize * cosf(anglerad - dirSizeAngle), position.y + drawsize * sinf(anglerad - dirSizeAngle)});
-    drawBody.p2 = projectToCamera({position.x + drawsize * cosf(anglerad + dirSizeAngle), position.y + drawsize * sinf(anglerad + dirSizeAngle)});
-    drawBody.p3 = projectToCamera({position.x + drawsize * cosf(PI + anglerad + dirSizeAngle), position.y + drawsize * sinf(PI + anglerad + dirSizeAngle)});
-    drawBody.p4 = projectToCamera({position.x + drawsize * cosf(PI + anglerad - dirSizeAngle), position.y + drawsize * sinf(PI + anglerad - dirSizeAngle)});
-
-    // DrawLineV(drawBody.p1, drawBody.p2, {255,0,0,250});
-    // DrawLineV(drawBody.p2, drawBody.p4, {255,0,0,250});
-    // DrawLineV(drawBody.p4, drawBody.p3, {255,0,0,250});
-    // DrawLineV(drawBody.p3, drawBody.p1, {255,0,0,250});
-
-    // DrawLineV(projectToCamera( body.p1), projectToCamera(body.p2), {255,255,0,250});
-    // DrawLineV(projectToCamera(body.p2), projectToCamera(body.p4), {255,255,0,250});
-    // DrawLineV(projectToCamera(body.p4), projectToCamera(body.p3), {255,255,0,250});
-    // DrawLineV(projectToCamera(body.p3), projectToCamera(body.p1), {255,255,0,250});
-    // DrawCircleV(projectToCamera( origin), 1, {0, 250, 0, 250});
-    // DrawCircleV(projectToCamera( position), 1, {250, 0, 0, 250});
-    
-    DrawTriangle(drawBody.p3, drawBody.p2, drawBody.p1, {240,20,50,alfa} );
-    DrawTriangle(drawBody.p2, drawBody.p3, drawBody.p4, {240,20,50,alfa} );
-    // DrawLineV(drawBody.p1, drawBody.p4, RED);
-}
-void Door::draw()  {
-    int max = 255;
-    int base = 20;
-    float rate = 4;
-    int a = base + rate*(float)raycount/(float)(Player::Nray + Player::Nrayback/2) * (max-base);
-    drawA((unsigned char) (a > 255 ? 255 : a));
-    raycount = 0;
-}
 void Door::update() {
     angle += anglevel;
     anglevel *= koef;
@@ -650,9 +515,6 @@ void Door::update() {
 bool Door::intersects(const Point& p) {
     return CheckCollisionPointTriangle(p, body.p1, body.p2, body.p3) || CheckCollisionPointTriangle(p, body.p3, body.p2, body.p4);
 }
-void Door::raycallback(Object* obj, float dist) {
-    if (obj->type == PLAYER) raycount++;
-}
 bool Door::intersectsCircle(const Point& circle, float radius, Point& intersection) {
     return lineCircleIntersection(body.p1, body.p2, circle, radius, intersection)
         || lineCircleIntersection(body.p2, body.p4, circle, radius, intersection)
@@ -674,9 +536,8 @@ void Door::collidecallback(Entity* obj, const Point& point, const Vector2& direc
 }
 
 
-Player::Player(Point pos, Vector2 size): inters(Nray), intersBack(Nrayback) {
+Player::Player(Point pos, Vector2 size) {
     position = pos;
-    drawPosition = {gamestate.WinXf/2, gamestate.WinYf/2};
     float sl = sqrtf(size.x*size.x + size.y*size.y);
     hitCircleSize = sl*0.95;
     dirSizeAngle = acosf(size.x/sl);
@@ -686,142 +547,18 @@ Player::Player(Point pos, Vector2 size): inters(Nray), intersBack(Nrayback) {
     speed = 1.15;
     hp = 1;
 
-    selfTexture = TM::GetT(TM::Tid::TPlayer);
-    if(selfTexture) this->size = sqrtf((float)selfTexture->width*(float)selfTexture->width + (float)selfTexture->height*(float)selfTexture->height);
 
-    stepsize = logf(gamestate.WinXf*gamestate.WinXf + gamestate.WinYf*gamestate.WinYf)/5;
+    updateBody();
 }
+void Player::updateBody() {
+    p1 = {position.x + size * cosf(angleRad - dirSizeAngle), position.y + size * sinf(angleRad - dirSizeAngle)};
+    p2 = {position.x + size * cosf(angleRad + dirSizeAngle), position.y + size * sinf(angleRad + dirSizeAngle)};
+    p3 = {position.x + size * cosf(PI + angleRad + dirSizeAngle), position.y + size * sinf(PI + angleRad + dirSizeAngle)};
+    p4 = {position.x + size * cosf(PI + angleRad - dirSizeAngle), position.y + size * sinf(PI + angleRad - dirSizeAngle)};
+}
+
 Player::~Player() = default;
 
-void Player::drawViewAround() {
-    float a = angle - hview + 4;
-    for (int i=0; i<Nrayback; i++) {
-        a -= deltaback;
-        
-        raycastLimited(intersBack[i], position, a, 1, this, this, viewAround);
-        
-        if (i>0) {
-            // DrawCircleV(inters[i].points[0], 1, {255,255,0,250});
-            DrawTriangle( drawPosition , projectToCamera( intersBack[i-1].points[0] ), projectToCamera(intersBack[i].points[0]),  viewAroundColor);
-        }
-    }
-}
-void Player::drawView() {
-    float a = angle + hview;
-    size_t maxlen = 0;
-    for (int i=0; i<Nray; i++) {
-        a -= delta;
-        raycastLimitedReflections(inters[i], position, a, stepsize, this, this, viewLength);
-        maxlen = inters[i].points.size() > maxlen ? inters[i].points.size() : maxlen;
-        if (i>0) {
-            DrawTriangle(drawPosition, projectToCamera(inters[i-1].points[0]), projectToCamera(inters[i].points[0]), viewColor);
-        }
-    }
-    // {
-    // Point curr = position;
-    // Point next;
-    // for (int i=0; i<(int)inters[Nray/2].points.size(); i++) {
-    //     next = inters[Nray/2].points[i];
-    //     DrawLineV(curr, next, {210, 0, 0, 210});
-    //     curr = next;
-    // }
-    // }
-    size_t idx = 1;
-    int from = -1;
-    int to = -1;
-    int loopstep = 2;
-    while (idx < maxlen) {
-        for (int i=0; i<Nray; i+=loopstep) {
-            if (inters[i].points.size() <= idx || i>=Nray-loopstep) {
-                if (to != -1) {
-                    for (int j=from+1; j<=to; j++) {
-                        if (i==j) continue;
-                        int a = 180-idx*80;
-                        Color col = {viewColor.r,viewColor.g,viewColor.b, (unsigned char)(a>0? a: 0)};//{120,120,200,180};
-                        if (idx%2==0) {
-                            DrawTriangle(projectToCamera(inters[j-1].points[idx-1]), projectToCamera(inters[j-1].points[idx]), 
-                                projectToCamera(inters[j].points[idx-1]),   col);
-                            DrawTriangle(projectToCamera(inters[j].points[idx-1]), projectToCamera(inters[j-1].points[idx]),
-                                projectToCamera(inters[j].points[idx]),   col);
-                        }
-                        else {
-                            DrawTriangle(projectToCamera(inters[j-1].points[idx-1]), projectToCamera(inters[j].points[idx-1]),
-                                projectToCamera(inters[j-1].points[idx]),  col);
-                            DrawTriangle(projectToCamera(inters[j].points[idx-1]), projectToCamera(inters[j].points[idx]), 
-                                projectToCamera(inters[j-1].points[idx]),  col);
-                        }
-                    }
-                    from = -1;
-                    to = -1;
-                }
-            } else {
-                if (from == -1) {
-                    from = i;
-                    // DrawLineV(inters[from].points[idx-1],inters[from].points[idx], {140,140,250,220});
-                }
-                to = i;
-            }
-        }
-        idx++;
-        // break;
-    }
-}
-void Player::draw()  {
-
-    drawPosition = projectToCamera(position);
-    selfTexture = TM::GetT(TM::Tid::TPlayer);
-
-    drawViewAround();
-    drawView();
-    if (!selfTexture) {
-        dp1 = {drawPosition.x + size * cosf(angleRad - dirSizeAngle), drawPosition.y + size * sinf(angleRad - dirSizeAngle)};
-        dp2 = {drawPosition.x + size * cosf(angleRad + dirSizeAngle), drawPosition.y + size * sinf(angleRad + dirSizeAngle)};
-        dp3 = {drawPosition.x + size * cosf(PI + angleRad + dirSizeAngle), drawPosition.y + size * sinf(PI + angleRad + dirSizeAngle)};
-        dp4 = {drawPosition.x + size * cosf(PI + angleRad - dirSizeAngle), drawPosition.y + size * sinf(PI + angleRad - dirSizeAngle)};
-        DrawTriangle(dp2, dp1,  dp3, selfcolor);
-        DrawTriangle(dp3, dp4, dp2,  selfcolor);
-        if (punching) {
-            Point pp1 = (dp1+dp3)/2;
-            Point pp2 = pp1 - (dp3-dp1);
-            Point pp3 = drawPosition - (dp3-dp1); 
-            Point pp4 = drawPosition;
-
-            // DrawCircleV(pp1, 1, {255,0,0,255});
-            // DrawCircleV(pp2, 1, {255,0,0,255});
-            // DrawCircleV(pp3, 1, {255,0,0,255});
-            // DrawCircleV(pp4, 1, {255,0,0,255});
-            DrawTriangle(pp2, pp1, pp3, selfcolor);
-            DrawTriangle(pp4, pp3, pp1, selfcolor);
-        }
-    }
-    else {
-        float k = 3;
-        
-        dp1 =  {drawPosition.x - ((k)/2)*size* cosf(angleRad - dirSizeAngle)/2,
-                drawPosition.y - ((k)/2)*size* sinf(angleRad - dirSizeAngle)/2};
-        dp2 =  {drawPosition.x - ((k)/2)*size * cosf(angleRad + dirSizeAngle)/2,
-                drawPosition.y - ((k)/2)*size * sinf(angleRad + dirSizeAngle)/2};
-        dp3 =  {drawPosition.x - ((k)/2)*size * cosf(PI + angleRad + dirSizeAngle)/2, 
-                drawPosition.y - ((k)/2)*size * sinf(PI + angleRad + dirSizeAngle)/2};
-        dp4 =  {drawPosition.x - ((k)/2)*size * cosf(PI + angleRad - dirSizeAngle)/2, 
-                drawPosition.y - ((k)/2)*size * sinf(PI + angleRad - dirSizeAngle)/2};
-        // DrawTextureEx(*selfTexture, {drawPosition.x - selfTexture->width/2, drawPosition.y - selfTexture->height/2,}, angle, 2, RAYWHITE);
-        DrawTexturePro(*selfTexture, {.x=0, .y=0, .width=(float)selfTexture->width, .height=(float)selfTexture->height},
-            {   .x= dp2.x,
-                .y= dp2.y,
-                .width= (k)*(float)selfTexture->width,
-                .height= (k)*(float)selfTexture->height}, // dest
-            {.x=(float)selfTexture->width/2, .y=(float)selfTexture->height/2}, // origin
-            angle, 
-            RAYWHITE);
-    }
-    // DrawCircleLinesV(drawPosition, hitCircleSize, {255, 50, 50, 250});
-    // DrawCircleLinesV(dp1, 2, {50, 50, 250, 250});
-    // DrawCircleLinesV(dp2, 2, {50, 50, 250, 250});
-    // DrawCircleLinesV(dp3, 2, {50, 50, 250, 250});
-    // DrawCircleLinesV(dp4, 2, {50, 50, 250, 250});
-    // DrawCircleLinesV(drawPosition, 2, {50, 50, 250, 250});
-}
 void Player::update()  {
     if (!alive) {
         selfcolor = GRAY;
@@ -829,14 +566,6 @@ void Player::update()  {
         opaque = true;
         return;
     }
-    Vector2 mouse = GetMousePosition();
-    direction = {mouse.x - drawPosition.x, mouse.y - drawPosition.y};
-    float dl = sqrtf(direction.x*direction.x + direction.y*direction.y);
-    if (dl>0) {direction.x /= dl; direction.y /= dl;}
-
-    angleRad = atan2f(direction.y, direction.x);
-    // angleRad = 0;
-    angle = angleRad*180/PI;
     Object* collision;
     position.x += move.x*speed;
     if ((collision= collideCircle(this, position, hitCircleSize, move))) {
@@ -848,10 +577,12 @@ void Player::update()  {
         if (collision->gentype == OBTACLE) move.y *= 1.1;
         position.y -= move.y*speed;
     }
-    p1 = {position.x + size * cosf(angleRad - dirSizeAngle), position.y + size * sinf(angleRad - dirSizeAngle)};
-    p2 = {position.x + size * cosf(angleRad + dirSizeAngle), position.y + size * sinf(angleRad + dirSizeAngle)};
-    p3 = {position.x + size * cosf(PI + angleRad + dirSizeAngle), position.y + size * sinf(PI + angleRad + dirSizeAngle)};
-    p4 = {position.x + size * cosf(PI + angleRad - dirSizeAngle), position.y + size * sinf(PI + angleRad - dirSizeAngle)};
+    direction = aimTarget - position;
+    const float length = sqrtf(direction.x * direction.x + direction.y * direction.y);
+    if (length > 0) direction = direction / length;
+    angleRad = atan2f(direction.y, direction.x);
+    angle = angleRad * 180 / PI;
+    updateBody();
     
     if (use_item) {
         if (selfitem != -1) {
@@ -890,8 +621,6 @@ bool Player::intersects(const Point& p)  {
     // return CheckCollisionPointPoly(p, (Vector2*)&body, 4);
     if (gamestate.currentLevel.cheats.invisible) return false;
     return CheckCollisionPointTriangle(p, p1, p2, p3) || CheckCollisionPointTriangle(p, p3, p2, p4);
-}
-void Player::raycallback(Object* obj, float dist)  {
 }
 void Player::collidecallback(Entity* obj, const Point& point, const Vector2& direction)  {
 }
@@ -1053,98 +782,20 @@ Enemy::Enemy(Point pos, Vector2 size, std::vector<int> way): inters(Nray), behav
     stepsize = logf(gamestate.WinXf*gamestate.WinXf + gamestate.WinYf*gamestate.WinYf)/5;
     intersUpdated = false;
     move={0,0};
+    updateBody();
 }
+void Enemy::updateBody() {
+    p1 = {position.x + size * cosf(angleRad - dirSizeAngle), position.y + size * sinf(angleRad - dirSizeAngle)};
+    p2 = {position.x + size * cosf(angleRad + dirSizeAngle), position.y + size * sinf(angleRad + dirSizeAngle)};
+    p3 = {position.x + size * cosf(PI + angleRad + dirSizeAngle), position.y + size * sinf(PI + angleRad + dirSizeAngle)};
+    p4 = {position.x + size * cosf(PI + angleRad - dirSizeAngle), position.y + size * sinf(PI + angleRad - dirSizeAngle)};
+}
+
 Enemy::~Enemy() {
     // decltype(inters)().swap(inters);
     // decltype(selfway)().swap(selfway);
 };
-void Enemy::drawView(unsigned char alfa) {
-    Color color = {viewColor.r, viewColor.g, viewColor.b, alfa};
-    for (int i=0; i<Nray; i++) {
-        if (i>0) {
-            DrawTriangle(drawPosition, projectToCamera(inters[i-1].points[0]), projectToCamera(inters[i].points[0]), 
-            color);
-        }
-    }
-    size_t idx = 1;
-    int from = -1;
-    int to = -1;
-    int loopstep = 2;
-    while (idx < maxlen) {
-        for (int i=0; i<Nray; i+=loopstep) {
-            if (inters[i].points.size() <= idx || i>=Nray-loopstep) {
-                if (to != -1) {
-                    for (int j=from+1; j<=to; j++) {
-                        if (i==j) continue;
-                        int a = alfa-idx*20;
-                        Color col = {viewColor.r,viewColor.g,viewColor.b, (unsigned char)(a>0? a: 0)};
-                        if (idx%2==0) {
-                            DrawTriangle(projectToCamera(inters[j-1].points[idx-1]), projectToCamera(inters[j-1].points[idx]), 
-                                projectToCamera(inters[j].points[idx-1]),   col);
-                            DrawTriangle(projectToCamera(inters[j].points[idx-1]), projectToCamera(inters[j-1].points[idx]),
-                                projectToCamera(inters[j].points[idx]),   col);
-                        }
-                        else {
-                            DrawTriangle(projectToCamera(inters[j-1].points[idx-1]), projectToCamera(inters[j].points[idx-1]),
-                                projectToCamera(inters[j-1].points[idx]),  col);
-                            DrawTriangle(projectToCamera(inters[j].points[idx-1]), projectToCamera(inters[j].points[idx]), 
-                                projectToCamera(inters[j-1].points[idx]),  col);
-                        }
-                    }
-                    from = -1;
-                    to = -1;
-                }
-            } else {
-                if (from == -1) {
-                    from = i;
-                }
-                to = i;
-            }
-        }
-        idx++;
-    }
-}
 
-void Enemy::drawA(unsigned char alfa)  {
-    if (alfa==0) return;
-    // drawView(alfa);
-    drawPosition = projectToCamera(position);
-    dp1 = {drawPosition.x + size * cosf(angleRad - dirSizeAngle), drawPosition.y + size * sinf(angleRad - dirSizeAngle)};
-    dp2 = {drawPosition.x + size * cosf(angleRad + dirSizeAngle), drawPosition.y + size * sinf(angleRad + dirSizeAngle)};
-    dp3 = {drawPosition.x + size * cosf(PI + angleRad + dirSizeAngle), drawPosition.y + size * sinf(PI + angleRad + dirSizeAngle)};
-    dp4 = {drawPosition.x + size * cosf(PI + angleRad - dirSizeAngle), drawPosition.y + size * sinf(PI + angleRad - dirSizeAngle)};
-    
-    if (alive) {
-        selfColor.a = alfa;
-        drawView(alfa/3); 
-    }
-    DrawTriangle(dp2, dp1,  dp3, selfColor);
-    DrawTriangle(dp3, dp4, dp2,  selfColor);
-    DrawLine(drawPosition.x, drawPosition.y, drawPosition.x+size*direction.x, drawPosition.y+size*direction.y, selfColor);
-    if (gamestate.currentLevel.cheats.see_MP) DrawCircleV(projectToCamera(target), 10, RED);
-    // DrawCircleLinesV(drawPosition, hitCircleSize, {255, 50, 50, 250});
-    if (punching) {
-        Point pp1 = (dp1+dp3)/2;
-        Point pp2 = pp1 - (dp3-dp1);
-        Point pp3 = drawPosition - (dp3-dp1); 
-        Point pp4 = drawPosition;
-
-        // DrawCircleV(pp1, 1, {255,0,0,255});
-        // DrawCircleV(pp2, 1, {255,0,0,255});
-        // DrawCircleV(pp3, 1, {255,0,0,255});
-        // DrawCircleV(pp4, 1, {255,0,0,255});
-        DrawTriangle(pp2, pp1, pp3, selfColor);
-        DrawTriangle(pp4, pp3, pp1, selfColor);
-    }
-}
-void Enemy::draw()  {
-    int max = 255;
-    int base = 5;
-    float rate = 12;
-    int a = base + rate*(float)raycount/(float)(Player::Nray) * (max-base);
-    drawA((unsigned char) (a > max ? max : a));
-    raycount = 0;
-}
 
 void Enemy::makemove() {
     Object* collision;
@@ -1182,39 +833,25 @@ void Enemy::update() {
         return;
     }
     
-    float a = angle + hview;
-    maxlen = 0;
-    int count_found_player = 0;
-    see_player = false;
-
-    if (!intersUpdated || distance(position, gamestate.currentLevel.player->position) < gamestate.currentLevel.player->viewLength
-        || raycount > 1) {
-
-        // bool temp = SAFE_DRAWING;
-        // SAFE_DRAWING = false;
-        for (int i=0; i<Nray; i++) {
-            if (STOP || RELOAD) break;
+    const auto* player = gamestate.currentLevel.player;
+    constexpr float frequentScanRange = 800;
+    const bool playerNearby = player && distSquare(position, player->position) < frequentScanRange * frequentScanRange;
+    // Keep distant enemies responsive to reflections without tying their work to frame rate.
+    const int distantScanInterval = 12;
+    if (player && (!intersUpdated || playerNearby || (tickcount + id) % distantScanInterval == 0)) {
+        viewOrigin = position;
+        float a = angle + hview;
+        int countFound = 0;
+        for (auto& ray : inters) {
             a -= delta;
-
-            raycastLimitedReflections(inters[i], position, a, stepsize, this, this, viewLength);
-            
-
-            maxlen = inters[i].points.size() > maxlen ? inters[i].points.size() : maxlen;
-            if (inters[i].ptr) {
-                if (inters[i].ptr->type==PLAYER) {
-                    count_found_player++;
-                }
-            }
+            raycastLimitedReflections(ray, position, a, stepsize, this, viewLength);
+            if (ray.ptr == player) ++countFound;
         }
-        // SAFE_DRAWING = temp;
-        
+        procent_found = behaviour.warned ? default_procent_found / 3 : default_procent_found;
+        see_player = countFound > Nray * procent_found;
         intersUpdated = true;
     }
-
-    if (behaviour.warned) procent_found = default_procent_found/3;
-    else procent_found = default_procent_found;
-
-    if (count_found_player > Nray*procent_found) see_player = true;
+    if (!player) see_player = false;
     if (shocktick!=0) {
         see_player = true;
         shocktick = 0;
@@ -1279,10 +916,7 @@ void Enemy::update() {
     
     makemove();
 
-    p1 = {position.x + size * cosf(angleRad - dirSizeAngle), position.y + size * sinf(angleRad - dirSizeAngle)};
-    p2 = {position.x + size * cosf(angleRad + dirSizeAngle), position.y + size * sinf(angleRad + dirSizeAngle)};
-    p3 = {position.x + size * cosf(PI + angleRad + dirSizeAngle), position.y + size * sinf(PI + angleRad + dirSizeAngle)};
-    p4 = {position.x + size * cosf(PI + angleRad - dirSizeAngle), position.y + size * sinf(PI + angleRad - dirSizeAngle)};
+    updateBody();
 
     if (selfitem!=-1) {
         Item* itm = (Item*) gamestate.currentLevel.objects[selfitem];
@@ -1323,9 +957,6 @@ void Enemy::update() {
 }
 bool Enemy::intersects(const Point& p)  {
     return CheckCollisionPointTriangle(p, p1, p2, p3) || CheckCollisionPointTriangle(p, p3, p2, p4);
-}
-void Enemy::raycallback(Object* obj, float dist)  {
-    if (obj->type == PLAYER) raycount++;
 }
 void Enemy::collidecallback(Entity* obj, const Point& point, const Vector2& direction)  {
     Vector2 dir = direction;

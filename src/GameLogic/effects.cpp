@@ -36,41 +36,6 @@ void Effect_Glassbreak::update() {
     // }
     tick++;
 }
-void Effect_Glassbreak::draw() {
-    float t = (float)tick / ((float)TICK*length);
-    for (int i=0; i<count; i++) {
-        // std::cout << i << std::endl;
-        Vector2 dir = debris[i];
-        float dl = sqrtf(dir.x*dir.x + dir.y*dir.y);
-        Point pos = start + dir*t*speed;
-
-        Point p1 = projectToCamera( pos + Vector2{1,-1}  );
-        Point p2 = projectToCamera( pos + Vector2{-1,-1} );
-        Point p3 = projectToCamera( pos + Vector2{1,1}   );
-        Point p4 = projectToCamera( pos + Vector2{-1,1}  );
-
-        float alfa;
-        if (dl>0) alfa = 1/dl/dl;
-        else {
-            alfa = 1;
-            // std::cout << 0 << std::endl;
-        }
-        alfa *= 255;
-        if (alfa>255) alfa = 255;
-
-        Color col = selfcolor;
-        col.a = alfa;
-
-        DrawTriangle(p1, p2, p3, col );
-        DrawTriangle(p3, p2, p4, col );
-
-        // col.a = 255;
-        // DrawCircleV(p1, 3, col);
-        // DrawCircleV(p2, 4, col);
-        // DrawCircleV(p3, 5, col);
-        // DrawCircleV(p4, 6, col);
-    }
-}
 bool Effect_Glassbreak::finished() {
     return (tick>TICK*length);
 }

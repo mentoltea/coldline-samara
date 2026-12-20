@@ -95,9 +95,3 @@ Shotgun ExampleShotgun;
 }
 
 int tickcount = 0;
-
-bool QUIT = false;
-bool STOP = false;
-bool MENU = false;
-bool RELOAD = false;
-bool SAFE_DRAWING = false;

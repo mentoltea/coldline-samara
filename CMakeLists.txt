@@ -49,6 +49,9 @@ set(core_sources
     src/MemoryManager/MManager.cpp
     src/Settings/settings.cpp
     src/Rendering/texturemanager.cpp
+    src/Rendering/SceneSnapshot.cpp
+    src/Rendering/SceneRenderer.cpp
+    src/GameLogic/GameSession.cpp
     src/Levels/levelmanager.cpp
     src/GameLogic/game.cpp
     src/GameLogic/effects.cpp
@@ -91,11 +94,6 @@ if(WIN32)
     stage_runtime_file("${raylib_dll}" raylib.dll)
 endif()
 
-if(MINGW)
-    stage_runtime_file("${CMAKE_CURRENT_SOURCE_DIR}/levels/1.lvl" levels/1.lvl)
-    stage_runtime_file("${CMAKE_CURRENT_SOURCE_DIR}/levels/mirrors.lvl" levels/mirrors.lvl)
-endif()
-
 add_custom_target(coldline_runtime
     COMMAND ${CMAKE_COMMAND} -E make_directory "${runtime_dir}/levels"
     DEPENDS ${runtime_files}
@@ -136,13 +134,11 @@ function(export_runtime_level exporter filename)
     set(generated_levels ${generated_levels} "${output}" PARENT_SCOPE)
 endfunction()
 
-if(NOT MINGW)
-    # The legacy files store native C++ object layouts. Export them with this build's ABI.
-    export_runtime_level(1_level 1.lvl)
-    export_runtime_level(mirrors mirrors.lvl)
-    add_custom_target(coldline_levels DEPENDS ${generated_levels})
-    add_dependencies(main coldline_levels)
-    if(TARGET main-static)
-        add_dependencies(main-static coldline_levels)
-    endif()
+# These levels store native C++ object layouts, so export them with the current build.
+export_runtime_level(1_level 1.lvl)
+export_runtime_level(mirrors mirrors.lvl)
+add_custom_target(coldline_levels DEPENDS ${generated_levels})
+add_dependencies(main coldline_levels)
+if(TARGET main-static)
+    add_dependencies(main-static coldline_levels)
 endif()

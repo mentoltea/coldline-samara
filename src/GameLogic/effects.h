@@ -9,7 +9,6 @@ public:
 
     virtual ~Effect() = default;
     virtual void update() = 0;
-    virtual void draw() = 0;
     virtual bool finished() = 0;
 };
 
@@ -27,6 +26,5 @@ public:
     Effect_Glassbreak(Point start, Vector2 direction, int count);
     ~Effect_Glassbreak() override;
     void update() override;
-    void draw() override;
     bool finished() override;
 };

@@ -1,4 +1,4 @@
-#include "GameLogic/game.h"
+#include "GameLogic/GameSession.h"
 #include "Levels/levelloader.h"
 #include <stdlib.h>
 #include <string.h>
@@ -11,15 +11,12 @@
 #include "Settings/settings.h"
 
 int TICK = 60;
-double dt = 1/(double)TICK;
 int FPS = 60;
-double df = 1/(double)FPS;
 
 
 void default_level();
 
 
-double updateLatency = 0;
 
 using std::cout, std::endl;
 int main(int argc, char** argv) {
@@ -64,104 +61,31 @@ int main(int argc, char** argv) {
     MManager::printPageInfo();
 
 
-    char buffer[64] = {0};
-    int buffer_idx = 0;
-
-    std::thread updateThread([&]() { 
-        // SetTargetFPS(TICK);
-        // EnableEventWaiting();
-        using namespace std::chrono;
-        SAFE_DRAWING = true;
-        updateLatency = 0;
-        do {
-            
-            time_point from = steady_clock::now();
-            PollInputEvents();
-            if (!gamestate.pause) update();
-            time_point to = steady_clock::now();
-            
-            updateLatency = (double)duration_cast<milliseconds>(to-from).count() /1000.f;
-            if (dt - updateLatency < 0) updateLatency = dt;
-
-            WaitTime(dt - updateLatency);
-            // cout << dt << "\t" << updateLatency << "\t"  << dt-updateLatency << endl;
-        } while (!STOP);
-    });
-
-    WaitTime(0.1);
-    bool swapped = false;
+    GameSession session;
+    session.start();
     while (!WindowShouldClose()) {
-        
-        if (IsWindowResized()) {
-            gamestate.WinX = GetScreenWidth();
-            gamestate.WinY = GetScreenHeight();
-            gamestate.WinXf = gamestate.WinX;
-            gamestate.WinYf = gamestate.WinY;
-        }
-
-        buffer[buffer_idx] = GetCharPressed();
-        if (buffer[buffer_idx] > 32) {
-            buffer_idx++;
-            // cout << buffer << endl;
-        }
-        if (buffer_idx>=63) {
-            memcpy(buffer, buffer+32, 31);
-            buffer_idx = buffer_idx%63;
-        }
-
-        if (IsKeyPressed(KEY_ESCAPE)) gamestate.pause = !gamestate.pause;
         if (IsKeyPressed(KEY_F11)) {
             gamestate.fullscreen = !gamestate.fullscreen;
             ToggleFullscreen();
         }
-        if (IsKeyPressed(KEY_R) && !gamestate.pause) {
-            // SAFE_DRAWING = false;
-            // RELOAD = true;
-            // bool temp = gamestate.pause; 
-            gamestate.pause = true;
-            WaitTime(4*dt);
-            ReloadLevel(); 
-            gamestate.pause = false;
-        }
-        
-        if (IsKeyPressed(KEY_I)) {
-            gamestate.currentLevel.cheats.invisible = !gamestate.currentLevel.cheats.invisible;
+        if (IsKeyPressed(KEY_R)) {
+            session.stop();
+            ReloadLevel();
+            session.start();
         }
 
+        session.readInput();
+        session.handleWindowControls();
         BeginDrawing();
-        // ClearBackground(BLACK);
-        // if (!gamestate.pause) update();
-        if (SAFE_DRAWING) {
-            draw();
-            DrawFPS(0,0);
-            {
-                char b[64];
-                int tps = (double)(1.f/(dt+updateLatency));
-                snprintf(b, 64, "%d TPS", tps);
-                DrawText(b, 0, 30, 20, RED);
-            }
-            swapped = false;
-        } else if (!swapped) {
-            SwapScreenBuffer();
-            swapped = true;
-        }
-
+        session.draw();
         EndDrawing();
     }
-    STOP = true;
-    updateThread.join();
-    CloseWindow();
-    MManager::printPageInfo();
 
-    SaveLevel(gamestate.levelReference, RuntimePath("levels/mirrors.lvl"));
-
-    gamestate.currentLevel.clear();
-    UnloadLevel(gamestate.levelReference);
-    gamestate.levelReference.~Level();
-    gamestate.currentLevel.~Level();
-
+    session.stop();
+    UDLevel();
     TextureManager::UnloadT();
-    
+    CloseWindow();
+
     MManager::printPageInfo();
     MManager::releasePages();
 

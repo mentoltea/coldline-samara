@@ -1,6 +1,9 @@
 #include "levelloader.h"
 #include "runtime_paths.h"
 
+// The payload stores native object layouts. Reject older layouts before reading it.
+static constexpr uint32_t levelVersion = 0x314C5343u;
+
 std::vector<std::string> GetLevelFiles() {
     std::vector<std::string> files;
     const auto directory = RuntimePath("levels");
@@ -30,28 +33,14 @@ bool InitializeObject(Object* obj) {
     VTABLECASECAST(DOOR, Door, obj) {} break;
     VTABLECASECAST(TEXTSEGMENT, TextSegment, obj) {} break;
 
-    VTABLECASECAST(PLAYER, Player, obj) {
-        Player *p = (Player*)obj;
-        p->inters = *(new(&(p->inters)) std::vector<IntersectInfo>(p->Nray));
-        for (int i=0; i<p->Nray; i++) {
-            p->inters[i].points = *(new(&p->inters[i].points) std::vector<Point>);
-        }
-        p->intersBack = *(new(&(p->intersBack)) std::vector<IntersectInfo>(p->Nrayback));
-        for (int i=0; i<p->Nrayback; i++) {
-            p->intersBack[i].points = *(new(&p->intersBack[i].points) std::vector<Point>);
-        }
-    }
-    break;
+    VTABLECASECAST(PLAYER, Player, obj) {} break;
 
     VTABLECASECAST(ENEMY, Enemy, obj) {
         Enemy *e = (Enemy*)obj;
-        e->inters = *(new(&(e->inters)) std::vector<IntersectInfo>(e->Nray));
-        for (int i=0; i<e->Nray; i++) {
-            e->inters[i].points = *(new(&e->inters[i].points) std::vector<Point>);
-        }
-        e->behaviour.selfway = *(new(&(e->behaviour.selfway)) std::vector<int>);
-        e->behaviour.currentway = *(new(&(e->behaviour.currentway)) std::stack<int>);
-        e->behaviour.near = *(new(&(e->behaviour.near)) std::tuple<Point, int, float>);
+        new (&e->inters) std::vector<IntersectInfo>(e->Nray);
+        new (&e->behaviour.selfway) std::vector<int>;
+        new (&e->behaviour.currentway) std::stack<int>;
+        new (&e->behaviour.near) std::tuple<Point, int, float>;
     }
     break;
 
@@ -124,6 +113,14 @@ Level LoadLevel(std::string filename) {
         level.name = level.name.substr(level.name.find_last_of('/')+1);
     }
 
+
+    uint32_t version = 0;
+    FD_AUTOREAD(fd, version);
+    if (!fd || version != levelVersion) {
+        std::cerr << "Unsupported level format: " << filename << '\n';
+        level.errorFlag = true;
+        return level;
+    }
 
     // Byte-to-byte
     FD_AUTOREAD(fd, level.MapX);
@@ -237,6 +234,7 @@ bool SaveLevel(Level& level, std::string filename) {
     std::ofstream fd(filename, std::ios::binary);
     if (!fd) return false;
     
+    FD_AUTOWRITE(fd, levelVersion);
     // Byte-to-byte
     FD_AUTOWRITE(fd, level.MapX);
     FD_AUTOWRITE(fd, level.MapY);
@@ -307,5 +305,8 @@ void ReloadLevel() {
     // std::cout << gamestate.levelReference.objects.size() << std::endl;
     gamestate.currentLevel = gamestate.levelReference;
     gamestate.levelComplete = false;
+    const Point center = {gamestate.WinXf / 2, gamestate.WinYf / 2};
+    const auto* player = gamestate.currentLevel.player;
+    gamestate.camera = player ? player->position - center : Point{};
     std::cout << "Reloaded " << gamestate.levelReference.name << std::endl;
 }

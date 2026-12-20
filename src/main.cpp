@@ -1,4 +1,4 @@
-#include "GameLogic/game.h"
+#include "GameLogic/GameSession.h"
 #include "Levels/levelloader.h"
 #include "UI/ui.h"
 #include <stdlib.h>
@@ -12,9 +12,7 @@
 #include "Settings/settings.h"
 
 int TICK = 60;
-double dt = 1/(double)TICK;
 int FPS = 60;
-double df = 1/(double)FPS;
 
 
 
@@ -103,8 +101,9 @@ void LevelsListUpdate() {
     }
 };
 
-double updateLatency = 0;
-using std::cout, std::endl;
+static bool quit = false;
+static bool returnToMenu = false;
+static bool restart = false;
 int main(int argc, char** argv) {
     LoadSettings(gamestate);
 
@@ -135,39 +134,11 @@ int main(int argc, char** argv) {
     // 4----3
     MManager::printPageInfo();
 
-    auto updateFunc = [&]() { 
-        using namespace std::chrono;
-        SAFE_DRAWING = true;
-        updateLatency = 0;
-        // int NSD_ticks = 0;
-        int tk = 0;
-        do {
-            time_point from = steady_clock::now();
-            if (!gamestate.pause) {
-                PollInputEvents();
-                // cout << "before" << endl;
-                update();
-                // cout << "after" << endl;
-                SAFE_DRAWING = true;
-            }
-            // cout << "here" << endl;
-            time_point to = steady_clock::now();
-            
-            updateLatency = (double)duration_cast<microseconds>(to-from).count() /1000000.f;
-            if (dt - updateLatency < 0) updateLatency = dt;
+    GameSession session;
+    LevelsListUpdate();
 
-            tk++;
-            WaitTime(dt - updateLatency);
-            // cout << dt << "\t" << updateLatency << "\t"  << dt-updateLatency << endl;
-        } while (!STOP);
-    };
-    bool updateThreadRunning = true;
-    std::thread updateThread;
-
-    bool swapped = false;
-    
     UI::Button q(Vector2{0.7f,0.1f}, Vector2{0.1f,0.1f},
-        [] (int click) {QUIT = true;},
+        [] (int click) {quit = true;},
         std::string("QUIT"), GREEN, GRAY);
     MainMenuUI.push_back(&q);
 
@@ -193,31 +164,24 @@ int main(int argc, char** argv) {
 
 
     UI::Button men = UI::Button(Vector2{0.05f,0.8f}, Vector2{0.12f,0.1f},
-        [] (int) {MENU = true;},
+        [] (int) {returnToMenu = true;},
         std::string("MENU") , GREEN, GRAY);
     GameMenuUI.push_back(&men);
 
     UI::Button rest = UI::Button(Vector2{0.05f,0.65f}, Vector2{0.2f,0.1f},
-        [] (int) {RELOAD = true; gamestate.pause = false;},
+        [] (int) {restart = true;},
         std::string("RESTART") , GREEN, GRAY);
     GameMenuUI.push_back(&rest);
 
-    while (!WindowShouldClose() && !QUIT) {
+    while (!WindowShouldClose() && !quit) {
         if (IsKeyPressed(KEY_F11)) {
             gamestate.fullscreen = !gamestate.fullscreen;
             ToggleFullscreen();
         }
         switch (gamestate.gamestep) {
             case MAIN_MENU: {
-                if (updateThreadRunning) {
-                    // MManager::printPageInfo();
-                    STOP = true;
-                    WaitTime(0.05);
-                    if (updateThread.joinable()) updateThread.join();
-                    updateThreadRunning = false;
-                    currentpage = 0;
-                    LevelsListUpdate();
-                }
+                gamestate.WinXf = gamestate.WinX = GetScreenWidth();
+                gamestate.WinYf = gamestate.WinY = GetScreenHeight();
 
                 bool clicked = false;
                 Point clickpoint;
@@ -276,97 +240,44 @@ int main(int argc, char** argv) {
                 EndDrawing();
             } break;
             case GAME: {
-                if (!updateThreadRunning) {
-                    STOP = false;
-                    SAFE_DRAWING = false;
-                    gamestate.pause = false;
-                    // EndDrawing();
-                    updateThread = std::thread(updateFunc);
-                    // WaitTime(0.15);
-                    updateThreadRunning = true;
-                }
-                if (IsWindowResized()) {
-                    gamestate.WinX = GetScreenWidth();
-                    gamestate.WinY = GetScreenHeight();
-                    gamestate.WinXf = gamestate.WinX;
-                    gamestate.WinYf = gamestate.WinY;
-                }
-
-                if (IsKeyPressed(KEY_ESCAPE)) gamestate.pause = !gamestate.pause;
-                if ((IsKeyPressed(KEY_R) || RELOAD) && !gamestate.pause) {
-                    gamestate.pause = true;
-                    RELOAD = true;
-                    WaitTime(2*dt);
-                    ReloadLevel(); 
-                    RELOAD = false;
-                    SAFE_DRAWING = false;
-                    gamestate.pause = false;
-                }
-                
-                if (IsKeyPressed(KEY_I)) {
-                    gamestate.currentLevel.cheats.invisible = !gamestate.currentLevel.cheats.invisible;
-                }
-                if (IsKeyPressed(KEY_P)) {
-                    gamestate.currentLevel.cheats.see_MP = !gamestate.currentLevel.cheats.see_MP;
-                }
-
-                if (IsKeyPressed(KEY_M)) {
-                    MENU = true;
-                }
-                if (MENU) {
-                    MENU = false;
-                    gamestate.pause = true;
-                    WaitTime(2*dt);
-
+                if (IsKeyPressed(KEY_M) || returnToMenu) {
+                    returnToMenu = false;
+                    session.stop();
                     UDLevel();
                     gamestate.gamestep = MAIN_MENU;
+                    currentpage = 0;
+                    LevelsListUpdate();
                     continue;
                 }
 
-                // if (IsKeyPressed(KEY_N) && gamestate.levelComplete) {
                 if (IsKeyPressed(KEY_N)) {
-                    gamestate.pause = true;
-                    RELOAD = true;
-                    SAFE_DRAWING = false;
-                    WaitTime(4*dt);
-
+                    session.stop();
                     UDLevel();
-                    if (LoadNextLevel()) {
-                        RELOAD = false;
-                        gamestate.pause = false;
-                    } else {
-
-                        UDLevel();
-                        RELOAD = false;
+                    if (!LoadNextLevel()) {
                         gamestate.gamestep = MAIN_MENU;
+                        currentpage = 0;
+                        LevelsListUpdate();
                         continue;
                     }
+                } else if (IsKeyPressed(KEY_R) || restart) {
+                    restart = false;
+                    session.stop();
+                    ReloadLevel();
                 }
+                session.start();
+                session.readInput();
+                session.handleWindowControls();
+
                 BeginDrawing();
-
-                if (SAFE_DRAWING) {
-                    draw();
-                    DrawFPS(0,0);
-                    {
-                        char b[64];
-                        int tps = (double)(1.f/(dt+updateLatency));
-                        snprintf(b, 64, "%d TPS", tps);
-                        DrawText(b, 0, 30, 20, RED);
-                    }
-                    swapped = false;
-                } else if (!swapped) {
-                    SwapScreenBuffer();
-                    swapped = true;
-                }
-
-                if (gamestate.pause) {
+                const auto& scene = session.draw();
+                if (scene.paused) {
                     bool clicked = false;
                     Point clickpoint;
                     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                         clicked = true;
                         clickpoint = GetMousePosition();
-                        clickpoint.x /= gamestate.WinX;
-                        clickpoint.y /= gamestate.WinY;
+                        clickpoint.x /= scene.width;
+                        clickpoint.y /= scene.height;
 
                     }
                     for (auto elem: GameMenuUI) {
@@ -378,7 +289,7 @@ int main(int argc, char** argv) {
                                 
                             }
                         }
-                        elem->draw(gamestate.WinX, gamestate.WinY);
+                        elem->draw(scene.width, scene.height);
                     }
                 }
 
@@ -387,18 +298,11 @@ int main(int argc, char** argv) {
             } break;
         }
     }
-    STOP = true;
-    if (updateThread.joinable()) updateThread.join();
-    CloseWindow();
-    MManager::printPageInfo();
-
-    // SaveLevel(gamestate.levelReference, "levels/l1.lvl");
-
+    session.stop();
     UDLevel();
-
-
     TextureManager::UnloadT();
-    
+    CloseWindow();
+
     MManager::printPageInfo();
     MManager::releasePages();
 

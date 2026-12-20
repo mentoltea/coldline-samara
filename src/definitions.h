@@ -182,7 +182,6 @@ extern GameState gamestate;
 extern int TICK;
 extern int tickcount;
 extern int FPS;
-extern double dt;
 
 
 namespace TextureManager {

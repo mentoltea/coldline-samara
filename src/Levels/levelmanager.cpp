@@ -22,9 +22,7 @@ size_t ObjectSize(Object* obj) {
 }
 
 #define CopyCaseDereferenceCast(Tenum, T, TO, FROM) case Tenum:\
-    *(size_t*)TO = *(size_t*)& MacroExample(T);\
-    T temp = *(T*) (FROM);\
-    *(T*)(TO) = temp;
+    new (TO) T(*static_cast<const T*>(FROM));
 
 void CopyObject(Object* to, Object* from) {
     switch (from->type){
@@ -132,8 +130,7 @@ Level& Level::operator=(Level&& other) {
 
 void Level::clear() {
     for (auto it=objects.begin(); it!=objects.end(); it++) {
-        MManager::free(*it);
-        // MManager::destroy(*it);
+        MManager::destroy(*it);
     }
     objects.clear();
     for (auto it=projects.begin(); it!=projects.end(); it++) {
@@ -150,21 +147,7 @@ void Level::clear() {
 }
 
 void Level::destroy() {
-    for (auto it=objects.begin(); it!=objects.end(); it++) {
-        MManager::destroy(*it);
-    }
-    objects.clear();
-    for (auto it=projects.begin(); it!=projects.end(); it++) {
-        MManager::destroy(*it);
-        // MManager::destroy(*it);
-    }
-    projects.clear();
-    for (auto it=effects.begin(); it!=effects.end(); it++) {
-        MManager::destroy(*it);
-    }
-    effects.clear();
-    MapPoints.clear();
-    player = NULL;
+    clear();
 }
 
 
